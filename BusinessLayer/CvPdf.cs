@@ -27,32 +27,32 @@ public sealed class CvPdf
         PredefinedFontsAndChars.ErrorFontName = FontName;
     }
 
-    public byte[] Create(Profile profile, CvDetails details, IReadOnlyList<CvProject> projects)
+    public byte[] Create(Profile profile, CvDetails details, IReadOnlyList<CvProject> projects, SiteLanguage language)
     {
         var main = CreateColumn(MainLeft, Margin, 10.5);
-        main.Info.Title = $"{profile.Name} - Özgeçmiş";
+        main.Info.Title = $"{profile.Name} - {language.Text("Özgeçmiş", "Curriculum Vitae")}";
         main.Info.Author = profile.Name;
         var content = main.Sections[0];
 
-        AddHeading(content, "Hakkımda", false);
+        AddHeading(content, language.Text("HAKKIMDA", "PROFILE"), false);
         foreach (var paragraph in Lines(profile.About))
-            content.AddParagraph(paragraph);
-        AddExperience(content, profile.Experiences);
-        AddRecords(content, "Referanslar", details.References.Select(entry =>
-            (entry.Name, CvEntries.Join("\n", entry.Title, entry.Contact))));
-        AddRecords(content, "Sertifikalar", details.Certificates.Select(entry =>
-            (entry.Name, CvEntries.Join("\n", entry.Issuer, entry.Date))));
+            content.AddParagraph(language.Content(paragraph));
+        AddExperience(content, profile.Experiences, language);
+        AddRecords(content, language.Text("REFERANSLAR", "REFERENCES"), details.References.Select(entry =>
+            (entry.Name ?? "", CvEntries.Join("\n", language.Content(entry.Title), entry.Contact))));
+        AddRecords(content, language.Text("SERTİFİKALAR", "CERTIFICATIONS"), details.Certificates.Select(entry =>
+            (language.Content(entry.Name), CvEntries.Join("\n", language.Content(entry.Issuer), entry.Date))));
         if (projects.Count > 0)
         {
-            AddHeading(content, "Projeler", true);
+            AddHeading(content, language.Text("PROJELER", "PROJECTS"), true);
             foreach (var project in projects)
             {
                 var title = content.AddParagraph();
                 title.Format.Font.Bold = true;
                 title.Format.KeepWithNext = true;
                 title.Format.SpaceAfter = Unit.FromPoint(2);
-                title.AddHyperlink(project.RepositoryUrl, HyperlinkType.Web).AddText(project.Title);
-                content.AddParagraph(project.Summary);
+                title.AddHyperlink(project.RepositoryUrl, HyperlinkType.Web).AddText(language.Content(project.Title));
+                content.AddParagraph(language.Content(project.Summary));
             }
         }
 
@@ -71,12 +71,12 @@ public sealed class CvPdf
             image.LockAspectRatio = true;
             image.Width = Unit.FromPoint(Math.Min(86, 110d * source.PixelWidth / source.PixelHeight));
         }
-        AddSocialProfiles(sideContent, details.SocialProfiles.ToArray());
-        AddRecords(sideContent, "Eğitim", profile.Educations.Select(entry =>
-            (entry.School, CvEntries.Join("\n", entry.Department, entry.Dates))));
-        AddList(sideContent, "Beceriler", profile.Skills);
-        AddEntries(sideContent, "Diller", details.Languages, sideContent.Elements.Count > 0, "|");
-        AddList(sideContent, "Hobiler", details.Hobbies);
+        AddSocialProfiles(sideContent, details.SocialProfiles.ToArray(), language);
+        AddRecords(sideContent, language.Text("EĞİTİM", "EDUCATION"), profile.Educations.Select(entry =>
+            (language.Content(entry.School), CvEntries.Join("\n", language.Content(entry.Department), language.EducationDates(entry)))));
+        AddList(sideContent, language.Text("BECERİLER", "SKILLS"), Lines(profile.Skills).Select(language.Content));
+        AddEntries(sideContent, language.Text("DİLLER", "LANGUAGES"), Lines(details.Languages).Select(language.LanguageEntry));
+        AddList(sideContent, language.Text("HOBİLER", "INTERESTS"), Lines(details.Hobbies).Select(language.Content));
         var hasSidebar = sideContent.Elements.Count > 0;
         using (var renderedSidebar = hasSidebar ? Render(sidebar).PdfDocument : null)
             renderedSidebar?.Save(sidebarStream, false);
@@ -95,7 +95,7 @@ public sealed class CvPdf
         for (var index = 0; index < pdf.PageCount; index++)
         {
             var page = pdf.Pages[index];
-            Decorate(page, profile.Name, details, sidebarForm, index);
+            Decorate(page, profile.Name, details, sidebarForm, index, language);
             if (sidebarPdf is not null && index < sidebarPdf.PageCount)
                 CopyWebLinks(sidebarPdf.Pages[index], page);
         }
@@ -139,10 +139,10 @@ public sealed class CvPdf
         section.PageSetup.RightMargin = Unit.FromPoint(right);
     }
 
-    private static void AddSocialProfiles(Section section, IReadOnlyList<SocialProfile> profiles)
+    private static void AddSocialProfiles(Section section, IReadOnlyList<SocialProfile> profiles, SiteLanguage language)
     {
         if (profiles.Count == 0) return;
-        var heading = section.AddParagraph("SOSYAL MEDYA PROFİLLERİ", StyleNames.Heading1);
+        var heading = section.AddParagraph(language.Text("SOSYAL MEDYA PROFİLLERİ", "SOCIAL MEDIA PROFILES"), StyleNames.Heading1);
         heading.Format.Font.Size = Unit.FromPoint(8.5);
         heading.Format.SpaceAfter = Unit.FromPoint(4);
         var links = section.AddParagraph();
@@ -153,15 +153,15 @@ public sealed class CvPdf
         }
     }
 
-    private static void AddEntries(Section section, string heading, string? value, bool hasPrevious, string separator = " · ")
+    private static void AddEntries(Section section, string heading, IEnumerable<string> values)
     {
-        var rows = Lines(value);
+        var rows = values.ToArray();
         if (rows.Length == 0) return;
-        AddHeading(section, heading, hasPrevious);
+        AddHeading(section, heading, section.Elements.Count > 0);
 
         foreach (var row in rows)
         {
-            var parts = row.Split(separator, 3, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            var parts = row.Split("|", 3, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) continue;
             var name = section.AddParagraph(parts[0]);
             name.Format.Font.Bold = true;
@@ -173,20 +173,20 @@ public sealed class CvPdf
         }
     }
 
-    private static void AddExperience(Section section, IReadOnlyList<ExperienceEntry> entries)
+    private static void AddExperience(Section section, IReadOnlyList<ExperienceEntry> entries, SiteLanguage language)
     {
         if (entries.Count == 0) return;
-        AddHeading(section, "İş deneyimi", section.Elements.Count > 0);
+        AddHeading(section, language.Text("İŞ DENEYİMİ", "WORK EXPERIENCE"), section.Elements.Count > 0);
         foreach (var entry in entries)
         {
-            AddRecord(section, entry.Title?.ToUpper(Turkish),
-                CvEntries.Join(" · ", entry.Company, entry.Dates, entry.Location));
+            AddRecord(section, language.Content(entry.Title).ToUpper(language.Culture),
+                CvEntries.Join(" · ", entry.Company, language.ExperienceDates(entry), entry.Location));
             foreach (var paragraph in Lines(entry.Description))
-                section.AddParagraph(paragraph);
+                section.AddParagraph(language.Content(paragraph));
         }
     }
 
-    private static void AddRecords(Section section, string heading, IEnumerable<(string? Name, string Details)> records)
+    private static void AddRecords(Section section, string heading, IEnumerable<(string Name, string Details)> records)
     {
         var entries = records.ToArray();
         if (entries.Length == 0) return;
@@ -205,9 +205,9 @@ public sealed class CvPdf
         section.AddParagraph(details).Format.Font.Color = SecondaryText;
     }
 
-    private static void AddList(Section section, string title, string? value)
+    private static void AddList(Section section, string title, IEnumerable<string> values)
     {
-        var rows = Lines(value);
+        var rows = values.ToArray();
         if (rows.Length == 0) return;
         AddHeading(section, title, section.Elements.Count > 0);
         foreach (var row in rows) section.AddParagraph("•  " + row);
@@ -215,7 +215,7 @@ public sealed class CvPdf
 
     private static void AddHeading(Section section, string title, bool hasPrevious)
     {
-        var heading = section.AddParagraph(title.ToUpper(Turkish), StyleNames.Heading1);
+        var heading = section.AddParagraph(title, StyleNames.Heading1);
         if (!hasPrevious) return;
         heading.Format.SpaceBefore = Unit.FromPoint(11);
         heading.Format.Borders.Top.Width = Unit.FromPoint(0.5);
@@ -243,7 +243,7 @@ public sealed class CvPdf
         }
     }
 
-    private static void Decorate(PdfPage page, string name, CvDetails details, XPdfForm? sidebar, int index)
+    private static void Decorate(PdfPage page, string name, CvDetails details, XPdfForm? sidebar, int index, SiteLanguage language)
     {
         var width = page.Width.Point;
         var height = page.Height.Point;
@@ -268,7 +268,7 @@ public sealed class CvPdf
         var measured = graphics.MeasureString(nameText, nameFont).Width;
         if (measured > 355) nameFont = new XFont(FontName, 26 * 355 / measured, XFontStyleEx.Bold);
         graphics.DrawString(nameText, nameFont, XBrushes.Black, Margin, 68);
-        var headline = details.Headline.ToUpper(Turkish);
+        var headline = language.Content(details.Headline).ToUpper(language.Culture);
         graphics.DrawString(headline, FitFont(graphics, headline, 14, 350), XBrushes.Black, Margin, 93);
 
         var baseline = 38d;

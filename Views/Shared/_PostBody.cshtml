@@ -1,8 +1,15 @@
 @model Portfolio.BusinessLayer.BlogPost
 @using System.Globalization
-<h1>@Model.Title</h1>
+<h1>@Language.Content(Model.Title)</h1>
 @if (Model.PublishedAt is DateTime published)
 {
-    <time class="eyebrow" datetime="@published.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@published.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("tr-TR"))</time>
+    <time class="eyebrow" datetime="@published.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@published.ToString("d MMMM yyyy", Language.Culture)</time>
 }
-<div class="post-body">@Model.Body</div>
+@{
+    var body = Language.Content(Model.Body);
+}
+@if (Language.IsEnglish && body == Model.Body)
+{
+    <p class="eyebrow">Original article in Turkish</p>
+}
+<div class="post-body" lang="@(Language.IsEnglish && body == Model.Body ? "tr" : Language.Code)">@body</div>

@@ -2,7 +2,7 @@
 @using System.Globalization
 @if (Model.Count == 0)
 {
-    <p class="intro">Henüz yayımlanmış yazı yok.</p>
+    <p class="intro">@Language.Text("Henüz yayımlanmış yazı yok.", "No posts have been published yet.")</p>
 }
 else
 {
@@ -10,10 +10,10 @@ else
         @foreach (var post in Model)
         {
             <li>
-                <a asp-controller="Blog" asp-action="Detail" asp-route-id="@post.Id">@post.Title</a>
+                <a asp-controller="Blog" asp-action="Detail" asp-route-lang="@(Language.IsEnglish ? "en" : null)" asp-route-id="@post.Id">@Language.Content(post.Title)</a>
                 @if (post.PublishedAt is DateTime published)
                 {
-                    <time datetime="@published.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@published.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("tr-TR"))</time>
+                    <time datetime="@published.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@published.ToString("d MMMM yyyy", Language.Culture)</time>
                 }
             </li>
         }

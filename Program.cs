@@ -5,6 +5,8 @@ using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews().AddViewOptions(options =>
     options.HtmlHelperOptions.CheckBoxHiddenInputRenderMode = Microsoft.AspNetCore.Mvc.Rendering.CheckBoxHiddenInputRenderMode.Inline);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<SiteLanguage>();
 builder.Services.AddScoped<Projects>();
 builder.Services.AddScoped<ProfileStore>();
 builder.Services.AddScoped<BlogStore>();

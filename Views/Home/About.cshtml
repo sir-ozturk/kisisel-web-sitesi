@@ -1,31 +1,31 @@
 @model Portfolio.BusinessLayer.Profile
 @{
-    ViewData["Title"] = "Hakkımda";
+    ViewData["Title"] = Language.Text("Hakkımda", "About");
     var sections = new[]
     {
-        ("Eğitim", Model.Educations.Select(entry => Portfolio.BusinessLayer.CvEntries.Join(" · ", entry.School, entry.Department, entry.Dates)).ToArray()),
-        ("Yetkinlikler", Portfolio.BusinessLayer.CvEntries.Lines(Model.Skills)),
-        ("Sertifikalar", Model.Certificates.Select(entry =>
-            Portfolio.BusinessLayer.CvEntries.Join(" · ", entry.Name, entry.Issuer, entry.Date)).ToArray())
+        (Language.Text("Eğitim", "Education"), Model.Educations.Select(entry => Portfolio.BusinessLayer.CvEntries.Join(" · ", Language.Content(entry.School), Language.Content(entry.Department), Language.EducationDates(entry))).ToArray()),
+        (Language.Text("Yetkinlikler", "Skills"), Portfolio.BusinessLayer.CvEntries.Lines(Model.Skills).Select(Language.Content).ToArray()),
+        (Language.Text("Sertifikalar", "Certificates"), Model.Certificates.Select(entry =>
+            Portfolio.BusinessLayer.CvEntries.Join(" · ", Language.Content(entry.Name), Language.Content(entry.Issuer), entry.Date)).ToArray())
     };
 }
 <div class="page-heading">
-    <h1>Hakkımda<span>.</span></h1>
-    <p class="intro">@Model.About</p>
-    <a class="button" asp-controller="Cv" asp-action="Download">CV indir <span aria-hidden="true">↓</span></a>
+    <h1>@Language.Text("Hakkımda", "About")<span>.</span></h1>
+    <p class="intro">@Language.Content(Model.About)</p>
+    <a class="button" asp-controller="Cv" asp-action="Download" asp-route-lang="@(Language.IsEnglish ? "en" : null)">@Language.Text("CV indir", "Download CV") <span aria-hidden="true">↓</span></a>
 </div>
 <div class="timeline">
     @if (Model.Experiences.Count > 0)
     {
-        <h2>Deneyim</h2>
+        <h2>@Language.Text("Deneyim", "Experience")</h2>
         <ul class="profile-list">
             @foreach (var entry in Model.Experiences)
             {
                 <li>
-                    <strong>@entry.Summary</strong>
+                    <strong>@Portfolio.BusinessLayer.CvEntries.Join(" · ", Language.Content(entry.Title), entry.Company, Language.ExperienceDates(entry), entry.Location)</strong>
                     @foreach (var paragraph in Portfolio.BusinessLayer.CvEntries.Lines(entry.Description))
                     {
-                        <p>@paragraph</p>
+                        <p>@Language.Content(paragraph)</p>
                     }
                 </li>
             }

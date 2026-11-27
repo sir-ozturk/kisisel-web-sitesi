@@ -1,22 +1,22 @@
 @model Portfolio.Controllers.HomePage
 <div class="hero">
         <div>
-          <p class="eyebrow">Endüstri mühendisliği / Yazılım geliştirme</p>
+          <p class="eyebrow">@Language.Text("Endüstri mühendisliği / Yazılım geliştirme", "Industrial engineering / Software development")</p>
           <h1>@Model.Profile.Name<span>.</span></h1>
-          <p class="intro">@Model.Profile.Introduction</p>
+          <p class="intro">@Language.Content(Model.Profile.Introduction)</p>
           <div class="actions">
-            <a class="button" href="/projeler">Projeleri incele <span aria-hidden="true">↗</span></a>
-            <a class="button secondary" asp-controller="Cv" asp-action="Download">CV indir <span aria-hidden="true">↓</span></a>
+            <a class="button" href="/projeler?lang=@Language.Code">@Language.Text("Projeleri incele", "Explore projects") <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" asp-controller="Cv" asp-action="Download" asp-route-lang="@(Language.IsEnglish ? "en" : null)">@Language.Text("CV indir", "Download CV") <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <div class="monogram" aria-hidden="true"><span>US<span class="accent">Ö</span></span></div>
       </div>
-      <div class="section-heading"><h2>Öne çıkan projeler</h2><a href="/projeler">Tüm projeler <span aria-hidden="true">↗</span></a></div>
+      <div class="section-heading"><h2>@Language.Text("Öne çıkan projeler", "Featured projects")</h2><a href="/projeler?lang=@Language.Code">@Language.Text("Tüm projeler", "All projects") <span aria-hidden="true">↗</span></a></div>
       <partial name="_ProjectCards" model="Model.Projects" />
       @if (Model.RecentPosts.Count > 0)
       {
           <section class="recent-posts">
-              <div class="section-heading"><h2>Son yazılar</h2><a asp-controller="Blog" asp-action="Index">Bloga git ↗</a></div>
+              <div class="section-heading"><h2>@Language.Text("Son yazılar", "Recent posts")</h2><a asp-controller="Blog" asp-action="Index" asp-route-lang="@(Language.IsEnglish ? "en" : null)">@Language.Text("Bloga git ↗", "Go to blog ↗")</a></div>
               <partial name="_PostList" model="Model.RecentPosts" />
           </section>
       }

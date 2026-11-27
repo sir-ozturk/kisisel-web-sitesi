@@ -3,24 +3,25 @@
     var socialProfiles = await CvDetails.GetSocialLinksAsync(Context.RequestAborted);
 }
 <!doctype html>
-<html lang="tr">
+<html lang="@Language.Code">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ubeyd Sirac Öztürk — endüstri mühendisliği, yazılım geliştirme ve üretim projeleri.">
+  <meta name="description" content="@Language.Text("Ubeyd Sirac Öztürk — endüstri mühendisliği, yazılım geliştirme ve üretim projeleri.", "Ubeyd Sirac Öztürk — industrial engineering, software development and production projects.")">
   <title>@(ViewData["Title"] is string title ? title + " | " : "")Ubeyd Sirac Öztürk</title>
   <link rel="stylesheet" href="/style.css">
 
 </head>
 <body>
-  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <a class="skip" href="#icerik">@Language.Text("İçeriğe geç", "Skip to content")</a>
   <header class="frame site-header">
-    <a class="brand" href="/" aria-label="Ubeyd Sirac Öztürk, ana sayfa">USÖ<span>.</span></a>
-    <nav aria-label="Ana menü">
-      <a href="/">Ana Sayfa</a>
-      <a href="/hakkimda">Hakkımda</a>
-      <a href="/projeler">Projeler</a>
-      <a href="/blog">Blog</a>
+    <a class="brand" href="/?lang=@Language.Code" aria-label="@Language.Text("Ubeyd Sirac Öztürk, ana sayfa", "Ubeyd Sirac Öztürk, home")">USÖ<span>.</span></a>
+    <nav aria-label="@Language.Text("Ana menü", "Main menu")">
+      <a href="/?lang=@Language.Code">@Language.Text("Ana Sayfa", "Home")</a>
+      <a href="/hakkimda?lang=@Language.Code">@Language.Text("Hakkımda", "About")</a>
+      <a href="/projeler?lang=@Language.Code">@Language.Text("Projeler", "Projects")</a>
+      <a href="/blog?lang=@Language.Code">Blog</a>
+      <a href="@(Context.Request.PathBase + Context.Request.Path)?lang=@Language.Text("en", "tr")" lang="@Language.Text("en", "tr")">@Language.Text("English", "Türkçe")</a>
     </nav>
   </header>
   <main class="frame" id="icerik" tabindex="-1">
@@ -31,7 +32,7 @@
       {
         <a href="@profile.Url">@profile.Name ↗</a>
       }
-      <a asp-controller="Admin" asp-action="Index">Yönetim</a>
+      <a asp-controller="Admin" asp-action="Index">@Language.Text("Yönetim", "Admin")</a>
     </div>
   </footer>
 </body>

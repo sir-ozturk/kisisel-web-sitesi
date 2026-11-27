@@ -63,3 +63,9 @@ Yayın için alan adı ve Windows üzerinde ASP.NET Core 10, SQL Server ve Arial
 Alan adı ve TLS sertifikası bağlandıktan sonra mobil internet üzerinden ana sayfa, proje detayı, yazı ve PDF indirme kontrol edilir. Panelde yapılan geçici bir değişiklik ayrı ziyaretçi oturumuyla sayfada ve yeni PDF’de doğrulanır. Ardından test değişikliği geri alınır.
 
 [IIS yayın kılavuzu](https://learn.microsoft.com/aspnet/core/host-and-deploy/iis/?view=aspnetcore-10.0)
+
+## Türkçe ve İngilizce
+
+Ziyaretçi menüsündeki **English** ve **Türkçe** bağlantıları mevcut sayfanın dilini değiştirir. Ziyaretçi bağlantıları seçilen dili taşır. Varsayılan CV adresi `/cv`, İngilizce sürüm `/cv?lang=en` adresindedir.
+
+İki sürüm de güncel profil, proje ve CV kayıtlarını kullanır. İngilizce karşılığı bulunan metinler çevrilir. Yeni veya güncellenen bir metnin İngilizce karşılığını eklemek için uygulama ayarlarında `EnglishTranslations` bölümüne Türkçe metin ve İngilizce karşılığını gir. Çeviri henüz eklenmediyse kaynak metin gösterilir. Blog detayında bu durum ayrıca belirtilir. Yönetim paneli Türkçedir.

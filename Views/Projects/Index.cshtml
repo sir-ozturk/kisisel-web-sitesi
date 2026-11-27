@@ -1,6 +1,6 @@
 @model IReadOnlyList<Portfolio.BusinessLayer.Project>
 @{
-    ViewData["Title"] = "Projeler";
+    ViewData["Title"] = Language.Text("Projeler", "Projects");
 }
-<div class="page-heading"><h1>Projeler<span>.</span></h1></div>
+<div class="page-heading"><h1>@Language.Text("Projeler", "Projects")<span>.</span></h1></div>
 <partial name="_ProjectCards" model="Model" />
