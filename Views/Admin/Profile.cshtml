@@ -1,0 +1,86 @@
+@using Portfolio.BusinessLayer
+@model Portfolio.BusinessLayer.Profile
+@{ ViewData["Title"] = "Profili düzenle"; }
+<section class="page-heading reading">
+    <a class="back" asp-action="Index">← Yönetime dön</a>
+    <h1>Profili düzenle</h1>
+    @if (TempData["Saved"] is string message) { <p role="status">@message</p> }
+    <form method="post" asp-antiforgery="true" class="admin-form">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label asp-for="Name">Ad soyad</label><input asp-for="Name" required maxlength="100">
+        <label asp-for="Introduction">Ana sayfa tanıtımı</label><textarea asp-for="Introduction" required maxlength="600" rows="4"></textarea>
+        <label asp-for="About">Hakkımda</label><textarea asp-for="About" required maxlength="2000" rows="6"></textarea>
+        <div data-cv-collection="Experiences">
+            <h2>İş deneyimi</h2>
+            @{ Model.Experiences.Add(new ExperienceEntry()); }
+            @for (var i = 0; i < Model.Experiences.Count; i++)
+            {
+                var prototype = i == Model.Experiences.Count - 1;
+                <fieldset data-cv-row hidden="@prototype" disabled="@prototype">
+                    <legend>Deneyim</legend>
+                    <input asp-for="Experiences[i].Id" type="hidden">
+                    <label asp-for="Experiences[i].Title">Unvan</label>
+                    <input asp-for="Experiences[i].Title" maxlength="200">
+                    <label asp-for="Experiences[i].Company">Şirket</label>
+                    <input asp-for="Experiences[i].Company" maxlength="200">
+                    <label asp-for="Experiences[i].Location">Konum</label>
+                    <input asp-for="Experiences[i].Location" maxlength="150">
+                    <label asp-for="Experiences[i].Start">Başlangıç tarihi</label>
+                    <input asp-for="Experiences[i].Start" maxlength="100">
+                    <label asp-for="Experiences[i].End">Bitiş tarihi</label>
+                    <input asp-for="Experiences[i].End" maxlength="100">
+                    <label asp-for="Experiences[i].Current">Devam ediyor</label>
+                    <input asp-for="Experiences[i].Current">
+                    <label asp-for="Experiences[i].Description">Açıklama</label>
+                    <textarea asp-for="Experiences[i].Description" rows="4" maxlength="3500"></textarea>
+                    <button type="button" class="button secondary" data-cv-remove>Deneyim kaydını kaldır</button>
+                </fieldset>
+            }
+            <button type="button" class="button secondary" data-cv-add>Deneyim ekle</button>
+        </div>
+        <div data-cv-collection="Educations">
+            <h2>Eğitim</h2>
+            @{ Model.Educations.Add(new EducationEntry()); }
+            @for (var i = 0; i < Model.Educations.Count; i++)
+            {
+                var prototype = i == Model.Educations.Count - 1;
+                <fieldset data-cv-row hidden="@prototype" disabled="@prototype">
+                    <legend>Eğitim</legend>
+                    <label asp-for="Educations[i].School">Okul</label>
+                    <input asp-for="Educations[i].School" maxlength="200">
+                    <label asp-for="Educations[i].Department">Bölüm</label>
+                    <input asp-for="Educations[i].Department" maxlength="200">
+                    <label asp-for="Educations[i].Start">Başlangıç tarihi</label>
+                    <input asp-for="Educations[i].Start" maxlength="100">
+                    <label asp-for="Educations[i].End">Bitiş tarihi</label>
+                    <input asp-for="Educations[i].End" maxlength="100">
+                    <button type="button" class="button secondary" data-cv-remove>Eğitim kaydını kaldır</button>
+                </fieldset>
+            }
+            <button type="button" class="button secondary" data-cv-add>Eğitim ekle</button>
+        </div>
+        <label asp-for="Skills">Yetkinlikler (her kayıt ayrı satırda)</label><textarea asp-for="Skills" maxlength="1000" rows="4"></textarea>
+        <div data-cv-collection="Certificates">
+            <h2>Sertifikalar</h2>
+            @{ Model.Certificates.Add(new CertificateEntry()); }
+            @for (var i = 0; i < Model.Certificates.Count; i++)
+            {
+                var prototype = i == Model.Certificates.Count - 1;
+                <fieldset data-cv-row hidden="@prototype" disabled="@prototype">
+                    <legend>Sertifika</legend>
+                    <label asp-for="Certificates[i].Name">Sertifika adı</label>
+                    <input asp-for="Certificates[i].Name" maxlength="200">
+                    <label asp-for="Certificates[i].Issuer">Veren kurum</label>
+                    <input asp-for="Certificates[i].Issuer" maxlength="200">
+                    <label asp-for="Certificates[i].Date">Tarih</label>
+                    <input asp-for="Certificates[i].Date" maxlength="100">
+                    <button type="button" class="button secondary" data-cv-remove>Sertifika kaydını kaldır</button>
+                </fieldset>
+            }
+            <button type="button" class="button secondary" data-cv-add>Sertifika ekle</button>
+        </div>
+        <button class="button">Kaydet</button>
+    </form>
+</section>
+
+<script src="/cv-editor.js" defer></script>

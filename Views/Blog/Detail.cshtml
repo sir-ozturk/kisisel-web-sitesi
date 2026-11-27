@@ -1,0 +1,6 @@
+@model Portfolio.BusinessLayer.BlogPost
+@{ ViewData["Title"] = Model.Title; }
+<article class="page-heading reading">
+    <a class="back" asp-controller="Blog" asp-action="Index">← Bloga dön</a>
+    <partial name="_PostBody" model="Model" />
+</article>

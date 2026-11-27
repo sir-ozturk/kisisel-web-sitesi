@@ -1,0 +1,10 @@
+@model Portfolio.BusinessLayer.BlogPost
+@{ ViewData["Title"] = "Yazıyı sil"; }
+<section class="page-heading reading">
+    <h1>Yazıyı sil</h1>
+    <p><strong>@Model.Title</strong> kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="actions">
+        <a class="button secondary" asp-action="Edit" asp-route-id="@Model.Id">Vazgeç</a>
+        <button class="button danger" type="submit">Kalıcı olarak sil</button>
+    </form>
+</section>

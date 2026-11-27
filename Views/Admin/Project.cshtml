@@ -1,0 +1,32 @@
+@model Portfolio.BusinessLayer.ProjectForm
+@{ ViewData["Title"] = ViewData["Editing"] is true ? "Projeyi düzenle" : "Yeni proje"; }
+<section class="page-heading reading">
+    <a class="back" asp-action="Index">← Yönetime dön</a>
+    <h1>@ViewData["Title"]</h1>
+    @if (TempData["Saved"] is string message) { <p role="status">@message</p> }
+    <form method="post" asp-antiforgery="true" class="admin-form">
+        <div asp-validation-summary="All" role="alert"></div>
+        @if (ViewData["Editing"] is true)
+        {
+            <input asp-for="Slug" type="hidden">
+        }
+        else
+        {
+            <label asp-for="Slug">Adres (ör. ornek-proje)</label><input asp-for="Slug" required maxlength="100">
+        }
+        <label asp-for="Title">Kart başlığı</label><input asp-for="Title" required maxlength="200">
+        <label asp-for="DetailTitle">Detay başlığı</label><input asp-for="DetailTitle" required maxlength="300">
+        <label asp-for="Status">Durum metni</label><input asp-for="Status" required maxlength="80">
+        <label asp-for="Summary">Kart özeti</label><textarea asp-for="Summary" required maxlength="500"></textarea>
+        <label asp-for="Description">Proje açıklaması</label><textarea asp-for="Description" required maxlength="1500" rows="4"></textarea>
+        <label asp-for="ResultHeading">Sonuç başlığı</label><input asp-for="ResultHeading" required maxlength="100">
+        <label asp-for="Result">Sonuç veya güncel durum</label><textarea asp-for="Result" required maxlength="1500" rows="4"></textarea>
+        <label asp-for="RepositoryUrl">GitHub adresi</label><input asp-for="RepositoryUrl" required type="url" maxlength="300">
+        <label asp-for="SortOrder">Liste sırası</label><input asp-for="SortOrder" type="number">
+        <label class="publication"><input asp-for="IsPublished"> Yayında</label>
+        <label class="publication"><input asp-for="IncludeInCv"> CV’ye ekle (proje yayındaysa)</label>
+        <label asp-for="CvSummary">CV için kısa özet</label>
+        <textarea asp-for="CvSummary" maxlength="500" rows="3" placeholder="Boş bırakırsan kart özeti kullanılır"></textarea>
+        <button class="button">Kaydet</button>
+    </form>
+</section>

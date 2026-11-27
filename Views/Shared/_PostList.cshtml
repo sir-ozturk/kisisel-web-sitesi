@@ -1,0 +1,21 @@
+@model IReadOnlyList<Portfolio.BusinessLayer.BlogPost>
+@using System.Globalization
+@if (Model.Count == 0)
+{
+    <p class="intro">Henüz yayımlanmış yazı yok.</p>
+}
+else
+{
+    <ul class="post-list">
+        @foreach (var post in Model)
+        {
+            <li>
+                <a asp-controller="Blog" asp-action="Detail" asp-route-id="@post.Id">@post.Title</a>
+                @if (post.PublishedAt is DateTime published)
+                {
+                    <time datetime="@published.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@published.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("tr-TR"))</time>
+                }
+            </li>
+        }
+    </ul>
+}

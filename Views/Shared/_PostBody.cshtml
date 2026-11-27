@@ -1,0 +1,8 @@
+@model Portfolio.BusinessLayer.BlogPost
+@using System.Globalization
+<h1>@Model.Title</h1>
+@if (Model.PublishedAt is DateTime published)
+{
+    <time class="eyebrow" datetime="@published.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@published.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("tr-TR"))</time>
+}
+<div class="post-body">@Model.Body</div>

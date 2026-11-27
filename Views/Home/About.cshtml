@@ -1,0 +1,42 @@
+@model Portfolio.BusinessLayer.Profile
+@{
+    ViewData["Title"] = "Hakkımda";
+    var sections = new[]
+    {
+        ("Eğitim", Model.Educations.Select(entry => Portfolio.BusinessLayer.CvEntries.Join(" · ", entry.School, entry.Department, entry.Dates)).ToArray()),
+        ("Yetkinlikler", Portfolio.BusinessLayer.CvEntries.Lines(Model.Skills)),
+        ("Sertifikalar", Model.Certificates.Select(entry =>
+            Portfolio.BusinessLayer.CvEntries.Join(" · ", entry.Name, entry.Issuer, entry.Date)).ToArray())
+    };
+}
+<div class="page-heading">
+    <h1>Hakkımda<span>.</span></h1>
+    <p class="intro">@Model.About</p>
+    <a class="button" asp-controller="Cv" asp-action="Download">CV indir <span aria-hidden="true">↓</span></a>
+</div>
+<div class="timeline">
+    @if (Model.Experiences.Count > 0)
+    {
+        <h2>Deneyim</h2>
+        <ul class="profile-list">
+            @foreach (var entry in Model.Experiences)
+            {
+                <li>
+                    <strong>@entry.Summary</strong>
+                    @foreach (var paragraph in Portfolio.BusinessLayer.CvEntries.Lines(entry.Description))
+                    {
+                        <p>@paragraph</p>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @foreach (var (title, rows) in sections)
+    {
+        if (rows.Length == 0) { continue; }
+        <h2>@title</h2>
+        <ul class="profile-list">
+            @foreach (var row in rows) { <li>@row</li> }
+        </ul>
+    }
+</div>

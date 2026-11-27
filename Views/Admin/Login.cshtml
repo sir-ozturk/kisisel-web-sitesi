@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Yönetim girişi"; }
+<section class="page-heading reading">
+    <h1>Yönetim girişi</h1>
+    <form method="post" asp-antiforgery="true" class="admin-form">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label for="password">Yönetici parolası</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button">Giriş yap</button>
+    </form>
+</section>

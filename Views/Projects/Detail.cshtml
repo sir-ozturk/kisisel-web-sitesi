@@ -1,0 +1,13 @@
+@model Portfolio.BusinessLayer.Project
+@{
+    ViewData["Title"] = Model.Title;
+}
+<article class="page-heading reading">
+    <a class="back" asp-controller="Projects" asp-action="Index">← Projelere dön</a>
+    <p class="eyebrow">@Model.Status</p>
+    <h1>@Model.DetailTitle</h1>
+    <p class="intro">@Model.Description</p>
+    <h2>@Model.ResultHeading</h2>
+    <p>@Model.Result</p>
+    <a class="button secondary" href="@Model.RepositoryUrl">GitHub deposu ↗</a>
+</article>

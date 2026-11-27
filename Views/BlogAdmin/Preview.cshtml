@@ -1,0 +1,7 @@
+@model Portfolio.BusinessLayer.BlogPost
+@{ ViewData["Title"] = "Yazı önizleme"; }
+<article class="page-heading reading">
+    <a class="back" asp-action="Edit" asp-route-id="@Model.Id">← Düzenlemeye dön</a>
+    <p class="eyebrow">Önizleme · @(Model.IsPublished ? "Yayında" : "Taslak")</p>
+    <partial name="_PostBody" model="Model" />
+</article>

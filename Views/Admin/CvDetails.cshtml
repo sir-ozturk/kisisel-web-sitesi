@@ -1,0 +1,69 @@
+@using Portfolio.BusinessLayer
+@model Portfolio.BusinessLayer.CvDetails
+@{ ViewData["Title"] = "CV bilgileri"; }
+<section class="page-heading reading">
+    <a class="back" asp-action="Index">← Yönetime dön</a>
+    <h1>CV bilgileri</h1>
+    <p>CV herkese açıktır. İletişim bilgilerini göstermek için yayın seçeneğini işaretle. Referansların iletişim bilgilerini izinleri varsa gir.</p>
+    @if (TempData["Saved"] is string message) { <p role="status">@message</p> }
+    <form method="post" enctype="multipart/form-data" asp-antiforgery="true" class="admin-form">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label asp-for="Headline">Mesleki başlık</label><input asp-for="Headline" maxlength="100" required>
+        <label asp-for="Phone">Telefon</label><input asp-for="Phone" type="tel" maxlength="40">
+        <label asp-for="Email">E-posta</label><input asp-for="Email" type="email" maxlength="100">
+        <label asp-for="Location">Konum veya adres</label><input asp-for="Location" maxlength="100">
+        <label asp-for="PublishContact"><input asp-for="PublishContact"> Telefon, e-posta ve konumu CV’de göster</label>
+        <div data-cv-collection="AdditionalSocialProfiles">
+            <h2>Sosyal medya profilleri</h2>
+            <label asp-for="LinkedIn">LinkedIn adresi</label><input asp-for="LinkedIn" type="url" maxlength="300">
+            <label asp-for="GitHub">GitHub adresi</label><input asp-for="GitHub" type="url" maxlength="300">
+            @{ Model.AdditionalSocialProfiles.Add(new SocialProfile()); }
+            @for (var i = 0; i < Model.AdditionalSocialProfiles.Count; i++)
+            {
+                var prototype = i == Model.AdditionalSocialProfiles.Count - 1;
+                <fieldset data-cv-row hidden="@prototype" disabled="@prototype">
+                    <legend>Sosyal medya profili</legend>
+                    <label asp-for="AdditionalSocialProfiles[i].Name">Platform adı</label>
+                    <input asp-for="AdditionalSocialProfiles[i].Name" maxlength="55" placeholder="Instagram veya X">
+                    <label asp-for="AdditionalSocialProfiles[i].Url">Profil bağlantısı</label>
+                    <input asp-for="AdditionalSocialProfiles[i].Url" type="url" maxlength="300" placeholder="https://">
+                    <button type="button" class="button secondary" data-cv-remove>Profili kaldır</button>
+                </fieldset>
+            }
+            <button type="button" class="button secondary" data-cv-add>Profil ekle</button>
+        </div>
+        <label for="photoFile">Fotoğraf (JPG veya PNG, en fazla 2 MB)</label>
+        <input id="photoFile" name="photoFile" type="file" accept="image/jpeg,image/png">
+        @if (ViewData["HasPhoto"] is true)
+        {
+            <label><input type="checkbox" name="removePhoto" value="true"> Kayıtlı fotoğrafı kaldır</label>
+        }
+        <label asp-for="Languages">Yabancı diller ve seviyeler</label>
+        <textarea asp-for="Languages" maxlength="700" rows="3" placeholder="İngilizce | B2"></textarea>
+        <label asp-for="Hobbies">Hobiler (satır başına bir hobi)</label>
+        <textarea asp-for="Hobbies" maxlength="700" rows="3"></textarea>
+        <div data-cv-collection="References">
+            <h2>Referanslar</h2>
+            @{ Model.References.Add(new ReferenceEntry()); }
+            @for (var i = 0; i < Model.References.Count; i++)
+            {
+                var prototype = i == Model.References.Count - 1;
+                <fieldset data-cv-row hidden="@prototype" disabled="@prototype">
+                    <legend>Referans</legend>
+                    <label asp-for="References[i].Name">Ad soyad</label>
+                    <input asp-for="References[i].Name" maxlength="150">
+                    <label asp-for="References[i].Title">Unvan</label>
+                    <input asp-for="References[i].Title" maxlength="150">
+                    <label asp-for="References[i].Contact">İletişim bilgisi</label>
+                    <input asp-for="References[i].Contact" maxlength="250">
+                    <button type="button" class="button secondary" data-cv-remove>Referans kaydını kaldır</button>
+                </fieldset>
+            }
+            <button type="button" class="button secondary" data-cv-add>Referans ekle</button>
+        </div>
+        <button type="submit" class="button">Kaydet</button>
+    </form>
+    <p class="actions"><a asp-controller="Cv" asp-action="Download">Güncel CV’yi indir ↓</a></p>
+</section>
+
+<script src="/cv-editor.js" defer></script>

@@ -1,0 +1,21 @@
+@model IReadOnlyList<Portfolio.BusinessLayer.ProjectForm>
+@{ ViewData["Title"] = "Yönetim"; }
+<section class="page-heading">
+    <h1>Yönetim</h1>
+    <div class="actions">
+        <a class="button" asp-action="Profile">Profili düzenle</a>
+        <a class="button secondary" asp-action="CvDetails">CV bilgileri</a>
+        <a class="button secondary" asp-action="NewProject">Yeni proje</a>
+        <a class="button secondary" asp-controller="BlogAdmin" asp-action="Index">Blog yazıları</a>
+        <form method="post" asp-action="Logout"><button class="button secondary">Çıkış yap</button></form>
+    </div>
+</section>
+<section class="timeline">
+    <h2>Projeler</h2>
+    <ul>
+        @foreach (var project in Model)
+        {
+            <li><a asp-action="EditProject" asp-route-slug="@project.Slug">@project.Title</a> · @(project.IsPublished ? "Yayında" : "Taslak")</li>
+        }
+    </ul>
+</section>
